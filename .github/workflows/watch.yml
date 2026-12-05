@@ -21,6 +21,10 @@ concurrency:
   group: cbb-alerts         # never two runs at once; a new run waits its turn
   cancel-in-progress: false
 
+permissions:
+  contents: read
+  actions: write            # lets a run start the next one when time runs out
+
 jobs:
   watch:
     runs-on: ubuntu-latest
@@ -39,3 +43,8 @@ jobs:
       - name: Watch games
         if: ${{ !inputs.test_only }}
         run: python -u cbb_alerts.py ratings.csv --max-minutes 340
+      - name: Start the next run if games are still going
+        if: ${{ hashFiles('continue.flag') != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run watch.yml --repo ${{ github.repository }} -f test_only=false

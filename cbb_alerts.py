@@ -279,6 +279,7 @@ def run(args):
     while True:
         if stop_at and time.time() >= stop_at:
             print("Reached the time limit for this run; the next run takes over.")
+            open("continue.flag", "w").write("games still going\n")
             return
         # re-read ratings if the file changed
         if mtime and os.path.getmtime(args.ratings) != mtime:
