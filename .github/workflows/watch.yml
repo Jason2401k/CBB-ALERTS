@@ -8,7 +8,12 @@ on:
     - cron: "40 15 * * *"   # 9:40 AM Central  (covers ~10 AM - 3:30 PM)
     - cron: "20 21 * * *"   # 3:20 PM Central  (covers ~3:30 - 9 PM)
     - cron: "50 2 * * *"    # 8:50 PM Central  (covers late games)
-  workflow_dispatch: {}     # "Run workflow" button, to start it by hand
+  workflow_dispatch:        # "Run workflow" button, to start it by hand
+    inputs:
+      test_only:
+        description: "Only send a test alert to your phone"
+        type: boolean
+        default: true
 
 concurrency:
   group: cbb-alerts         # never two runs at once; a new run waits its turn
@@ -26,5 +31,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Send test alert
+        if: ${{ inputs.test_only }}
+        run: python -u cbb_alerts.py ratings.csv --test
       - name: Watch games
+        if: ${{ !inputs.test_only }}
         run: python -u cbb_alerts.py ratings.csv --max-minutes 340
