@@ -45,7 +45,7 @@ from datetime import datetime
 
 # ---------------------------------------------------------------- settings
 NTFY_TOPIC = "cbb-upsets-jh7x42qk"   # subscribe to this name in the ntfy app
-CHECK_EVERY = 15                     # seconds between score checks
+CHECK_EVERY = 5                      # seconds between score checks
 START_CLOCK_1ST_HALF = 14 * 60       # start alerting at 14:00 left in 1st half
 COOLDOWN = 300                       # min seconds between alerts for one game
 
