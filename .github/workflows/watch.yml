@@ -1,0 +1,30 @@
+name: CBB upset alerts
+
+# Runs in GitHub's cloud, so your laptop can stay closed.
+# GitHub jobs can last up to 6 hours, so the day is covered by
+# back-to-back runs (times are UTC; Central = UTC-6).
+on:
+  schedule:
+    - cron: "40 15 * * *"   # 9:40 AM Central  (covers ~10 AM - 3:30 PM)
+    - cron: "20 21 * * *"   # 3:20 PM Central  (covers ~3:30 - 9 PM)
+    - cron: "50 2 * * *"    # 8:50 PM Central  (covers late games)
+  workflow_dispatch: {}     # "Run workflow" button, to start it by hand
+
+concurrency:
+  group: cbb-alerts         # never two runs at once; a new run waits its turn
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    env:
+      TZ: America/Chicago   # so "today" means today in Central time
+      NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Watch games
+        run: python -u cbb_alerts.py ratings.csv --max-minutes 340
