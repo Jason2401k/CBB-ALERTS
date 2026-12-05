@@ -140,6 +140,15 @@ def read_text(src):
         return f.read()
 
 
+def split_pct(text):
+    """'Miami +99%' -> ('Miami', '+99%'); 'Miami' -> ('Miami', '')."""
+    m = re.match(r"^(.*?)\s*([+-]?\d+)%\s*$", text.strip())
+    if not m:
+        return text.strip(), ""
+    n = int(m.group(2))
+    return m.group(1).strip(), f"{n:+d}%"
+
+
 def load_ratings(src):
     rows = list(csv.DictReader(io.StringIO(read_text(src))))
     if not rows:
@@ -155,9 +164,9 @@ def load_ratings(src):
     fav_c, opp_c, diff_c = col("favorite"), col("opponent"), col("diff")
     games = []
     for row in rows:
-        # drop trailing "+99%" style numbers next to team names
-        fav = re.sub(r"\s*[+-]?\d+%\s*$", "", (row.get(fav_c) or "")).strip()
-        opp = re.sub(r"\s*[+-]?\d+%\s*$", "", (row.get(opp_c) or "")).strip()
+        # split "Miami +99%" into the name and its last-3 offense percentage
+        fav, fav_pct = split_pct(row.get(fav_c) or "")
+        opp, opp_pct = split_pct(row.get(opp_c) or "")
         raw = (row.get(diff_c) or "").strip().replace("+", "")
         if not fav or not opp or not raw:
             continue
@@ -165,8 +174,12 @@ def load_ratings(src):
             diff = float(raw)
         except ValueError:
             continue
-        hi, lo = (fav, opp) if diff >= 0 else (opp, fav)   # higher-rated team first
-        games.append({"hi": hi, "lo": lo, "edge": round(abs(diff), 1)})
+        if diff >= 0:   # higher-rated team first
+            hi, lo, hi_pct, lo_pct = fav, opp, fav_pct, opp_pct
+        else:
+            hi, lo, hi_pct, lo_pct = opp, fav, opp_pct, fav_pct
+        games.append({"hi": hi, "lo": lo, "hi_pct": hi_pct, "lo_pct": lo_pct,
+                      "edge": round(abs(diff), 1)})
     return games
 
 
@@ -309,8 +322,10 @@ def run(args):
                     when = period_label(status)
                     if when != "Halftime":
                         when = f"{status.get('displayClock', '')} {when}"
+                    hi_tag = f" ({g['hi_pct']})" if g.get("hi_pct") else ""
+                    lo_tag = f" ({g['lo_pct']})" if g.get("lo_pct") else ""
                     title = f"{hi_name} {describe(margin)}"
-                    body = (f"{hi_name} {hs}, {lo_name} {ls} - {when}\n"
+                    body = (f"{hi_name}{hi_tag} {hs}, {lo_name}{lo_tag} {ls} - {when}\n"
                             f"Rating diff: +{g['edge']:.1f}")
                     print(f"[{datetime.now():%H:%M:%S}] ALERT  {title} | {body.replace(chr(10), ' | ')}")
                     if notify(args.topic, title, body):
@@ -337,7 +352,7 @@ def main():
     args.topic = os.environ.get("NTFY_TOPIC") or args.topic
     if args.test:
         ok = notify(args.topic, "Kansas down 6",
-                    "Kansas 31, Northern Iowa 37 - 8:42 2nd half\nRating diff: +7.0\n(test alert)")
+                    "Kansas (+45%) 31, Northern Iowa (-12%) 37 - 8:42 2nd half\nRating diff: +7.0\n(test alert)")
         print("Test alert sent." if ok else "Test alert failed.")
         return
     try:
