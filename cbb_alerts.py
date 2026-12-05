@@ -272,6 +272,9 @@ def run(args):
     mtime = os.path.getmtime(args.ratings) if os.path.exists(args.ratings) else None
     print(f"Checking every {args.interval}s. Alerts go to ntfy topic: {args.topic}\n")
     stop_at = time.time() + args.max_minutes * 60 if args.max_minutes else None
+    if args.max_minutes:   # cloud run: tell the phone the watcher is on
+        notify(args.topic, f"Watching {len(matched)} games",
+               "Upset alerts are running. You'll get a notification when a rule hits.")
 
     while True:
         if stop_at and time.time() >= stop_at:

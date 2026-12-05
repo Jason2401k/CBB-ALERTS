@@ -4,6 +4,8 @@ name: CBB upset alerts
 # GitHub jobs can last up to 6 hours, so the day is covered by
 # back-to-back runs (times are UTC; Central = UTC-6).
 on:
+  push:                     # updating ratings.csv (or anything) starts a run right away
+    branches: [main]
   schedule:
     - cron: "40 15 * * *"   # 9:40 AM Central  (covers ~10 AM - 3:30 PM)
     - cron: "20 21 * * *"   # 3:20 PM Central  (covers ~3:30 - 9 PM)
