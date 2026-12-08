@@ -92,6 +92,7 @@ NAME_FIX = {  # whole-name fixes after cleanup (add your own if a game won't mat
     "louisiana state": "lsu",
     "central florida": "ucf",
     "brigham young": "byu",
+    "utrgv": "ut rio grande valley",
 }
 
 
