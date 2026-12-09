@@ -255,11 +255,11 @@ def period_label(status):
 
 
 # ---------------------------------------------------------------- notify
-def notify(topic, title, body):
+def notify(topic, title, body, priority="high", tags="basketball,rotating_light"):
     req = urllib.request.Request(
         f"https://ntfy.sh/{topic}", data=body.encode("utf-8"), method="POST",
         headers={"Title": title.encode("ascii", "ignore").decode(),
-                 "Priority": "high", "Tags": "basketball,rotating_light"})
+                 "Priority": priority, "Tags": tags})
     try:
         urllib.request.urlopen(req, timeout=10).read()
         return True
@@ -278,7 +278,13 @@ def describe(margin):
 
 # ---------------------------------------------------------------- main loop
 def run(args):
-    date = args.date or datetime.now().strftime("%Y%m%d")
+    today = datetime.now().strftime("%Y%m%d")
+    date = args.date or today
+    # games_date.txt holds the day the ratings list is for; use it when it's today or later
+    if not args.date and os.path.exists("games_date.txt"):
+        listed = open("games_date.txt").read().strip()
+        if re.fullmatch(r"\d{8}", listed) and listed >= today:
+            date = listed
     games = [g for g in load_ratings(args.ratings) if watchable(g)]
     print(f"{len(games)} games in your list can trigger an alert.")
 
@@ -300,7 +306,9 @@ def run(args):
     stop_at = time.time() + args.max_minutes * 60 if args.max_minutes else None
     if args.max_minutes:   # cloud run: tell the phone the watcher is on
         notify(args.topic, f"Watching {len(matched)} games",
-               "Upset alerts are running. You'll get a notification when a rule hits.")
+               f"Upset alerts are running for {date[4:6]}/{date[6:]}. "
+               "You'll get a notification when a rule hits.",
+               priority="low", tags="basketball")
 
     while True:
         if stop_at and time.time() >= stop_at:
@@ -367,6 +375,15 @@ def run(args):
             else:
                 s["active"] = False   # re-arm once the game is back outside the alert zone
 
+        if not all_final and not any(
+                (by_id.get(g["event"], {}).get("competitions", [{}])[0].get("status", {})
+                 .get("type", {}).get("state")) == "in" for g in matched):
+            starts = [datetime.fromisoformat(by_id[g["event"]]["date"].replace("Z", "+00:00")).timestamp()
+                      for g in matched if g["event"] in by_id and by_id[g["event"]].get("date")]
+            upcoming = [t for t in starts if t > time.time()]
+            if upcoming and min(upcoming) - time.time() > 15 * 60:
+                time.sleep(60)   # nothing live and first tip is 15+ min away: check once a minute
+                continue
         if all_final:
             print("All watched games are final. Done.")
             return
