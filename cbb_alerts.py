@@ -6,10 +6,12 @@ Reads your rating list, watches ESPN's live men's college basketball
 scoreboard, and sends a notification to your phone (ntfy app) when the
 higher-rated team is in trouble:
 
-  rating diff 6.0 - 7.5   ->  higher-rated team is down 6 or more
-  rating diff 7.6 - 9.0   ->  higher-rated team is tied or losing
-  rating diff 9.1 +       ->  higher-rated team is winning by 4 or less
+  any rating diff         ->  higher-rated team also has the better
+                               percentage, is at home or neutral, and is
+                               tied or losing
+  rating diff 6.0 - 8.0   ->  higher-rated team is winning by 3 or less
                                (tied or losing counts too)
+  rating diff 8.1 +       ->  higher-rated team is tied or losing
 
 Alerts only start at 14:00 left in the 1st half, and keep going through
 the 2nd half and overtime. Each alert shows the score, time, and rating diff.
@@ -27,7 +29,7 @@ RUN
   Mac, keep the computer awake while it runs:
   caffeinate -i python3 cbb_alerts.py ratings.csv
 
-It checks every 15 seconds, re-reads the ratings file if you change it,
+It checks every 5 seconds, re-reads the ratings file if you change it,
 and stops by itself when every watched game is final.
 """
 
@@ -49,16 +51,36 @@ CHECK_EVERY = 5                      # seconds between score checks
 START_CLOCK_1ST_HALF = 14 * 60       # start alerting at 14:00 left in 1st half
 COOLDOWN = 300                       # min seconds between alerts for one game
 
-def alert_reason(edge, margin):
-    """edge = rating diff (positive), margin = higher-rated score minus lower-rated score.
-    Returns True when an alert should fire."""
-    if 6.0 <= edge <= 7.5:
-        return margin <= -6
-    if 7.5 < edge <= 9.0:
-        return margin <= 0
-    if edge > 9.0:
-        return margin <= 4
-    return False
+def form_edge(g):
+    """True when the higher-rated team has the better percentage and is home or neutral."""
+    hp, lp = pct_value(g.get("hi_pct")), pct_value(g.get("lo_pct"))
+    return (g["edge"] > 0 and hp is not None and lp is not None and hp > lp
+            and g.get("hi_site") in ("H", "N"))
+
+
+def alert_reason(g, margin):
+    """margin = higher-rated score minus lower-rated score.
+    Returns the rule that fired, or None."""
+    edge = g["edge"]
+    if form_edge(g) and margin <= 0:
+        return "form"
+    if 6.0 <= edge <= 8.0 and margin <= 3:
+        return "6-8"
+    if edge > 8.0 and margin <= 0:
+        return "8.1+"
+    return None
+
+
+def watchable(g):
+    """Games that any rule can fire on."""
+    return g["edge"] >= 6.0 or form_edge(g)
+
+
+def pct_value(p):
+    try:
+        return int(str(p).replace("%", "").replace("+", ""))
+    except (TypeError, ValueError):
+        return None
 # -------------------------------------------------------------------------
 
 SCOREBOARD = ("https://site.api.espn.com/apis/site/v2/sports/basketball/"
@@ -163,6 +185,8 @@ def load_ratings(src):
                  f"Columns found: {list(rows[0].keys())}")
 
     fav_c, opp_c, diff_c = col("favorite"), col("opponent"), col("diff")
+    site_c = next((k for k in rows[0].keys() if k and k.strip().lower() == "site"), None)
+    FLIP = {"H": "A", "A": "H", "N": "N"}
     games = []
     for row in rows:
         # split "Miami +99%" into the name and its last-3 offense percentage
@@ -175,12 +199,13 @@ def load_ratings(src):
             diff = float(raw)
         except ValueError:
             continue
+        site = (row.get(site_c) or "").strip().upper()[:1] if site_c else ""  # favorite's site
         if diff >= 0:   # higher-rated team first
-            hi, lo, hi_pct, lo_pct = fav, opp, fav_pct, opp_pct
+            hi, lo, hi_pct, lo_pct, hi_site = fav, opp, fav_pct, opp_pct, site
         else:
-            hi, lo, hi_pct, lo_pct = opp, fav, opp_pct, fav_pct
+            hi, lo, hi_pct, lo_pct, hi_site = opp, fav, opp_pct, fav_pct, FLIP.get(site, "")
         games.append({"hi": hi, "lo": lo, "hi_pct": hi_pct, "lo_pct": lo_pct,
-                      "edge": round(abs(diff), 1)})
+                      "hi_site": hi_site, "edge": round(abs(diff), 1)})
     return games
 
 
@@ -254,8 +279,8 @@ def describe(margin):
 # ---------------------------------------------------------------- main loop
 def run(args):
     date = args.date or datetime.now().strftime("%Y%m%d")
-    games = [g for g in load_ratings(args.ratings) if g["edge"] >= 6.0]
-    print(f"{len(games)} games with a rating diff of 6.0+ in your list.")
+    games = [g for g in load_ratings(args.ratings) if watchable(g)]
+    print(f"{len(games)} games in your list can trigger an alert.")
 
     events = fetch_scoreboard(date)
     matched, unmatched = match_games(games, events)
@@ -285,7 +310,7 @@ def run(args):
         # re-read ratings if the file changed
         if mtime and os.path.getmtime(args.ratings) != mtime:
             mtime = os.path.getmtime(args.ratings)
-            games = [g for g in load_ratings(args.ratings) if g["edge"] >= 6.0]
+            games = [g for g in load_ratings(args.ratings) if watchable(g)]
             matched, unmatched = match_games(games, events)
             print(f"[{datetime.now():%H:%M:%S}] ratings file changed, now watching {len(matched)} games")
 
@@ -320,7 +345,8 @@ def run(args):
             hs, ls = int(c[g["hi_i"]].get("score") or 0), int(c[g["lo_i"]].get("score") or 0)
             margin = hs - ls
             s = state.setdefault(g["event"], {"active": False, "last": 0.0})
-            if alert_reason(g["edge"], margin):
+            rule = alert_reason(g, margin)
+            if rule:
                 if not s["active"] and time.time() - s["last"] >= COOLDOWN:
                     hi_name = c[g["hi_i"]]["team"].get("shortDisplayName", g["hi"])
                     lo_name = c[g["lo_i"]]["team"].get("shortDisplayName", g["lo"])
@@ -332,6 +358,9 @@ def run(args):
                     title = f"{hi_name} {describe(margin)}"
                     body = (f"{hi_name}{hi_tag} {hs}, {lo_name}{lo_tag} {ls} - {when}\n"
                             f"Rating diff: +{g['edge']:.1f}")
+                    if rule == "form":
+                        where = "home" if g.get("hi_site") == "H" else "neutral"
+                        body += f"\nHigher rated + better % at {where}"
                     print(f"[{datetime.now():%H:%M:%S}] ALERT  {title} | {body.replace(chr(10), ' | ')}")
                     if notify(args.topic, title, body):
                         s["active"], s["last"] = True, time.time()
