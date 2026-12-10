@@ -13,6 +13,7 @@ higher-rated team is in trouble:
                                (tied or losing counts too)
   rating diff 8.1 +       ->  higher-rated team is tied or losing
   rating diff 4.0 +       ->  higher-rated team is at home and down 4 or more
+  rating diff 2.0 +       ->  higher-rated team is at home and down 8 or more
 
 Alerts only start at 14:00 left in the 1st half, and keep going through
 the 2nd half and overtime. Each alert shows the score, time, and rating diff.
@@ -71,13 +72,15 @@ def alert_reason(g, margin):
         return "8.1+"
     if edge >= 4.0 and g.get("hi_site") == "H" and margin <= -4:
         return "home4"
+    if edge >= 2.0 and g.get("hi_site") == "H" and margin <= -8:
+        return "home8"
     return None
 
 
 def watchable(g):
     """Games that any rule can fire on."""
     return (g["edge"] >= 6.0 or form_edge(g)
-            or (g["edge"] >= 4.0 and g.get("hi_site") == "H"))
+            or (g["edge"] >= 2.0 and g.get("hi_site") == "H"))
 
 
 def pct_value(p):
@@ -380,6 +383,8 @@ def run(args):
                         body += f"\nHigher rated + better % at {where}"
                     elif rule == "home4":
                         body += "\nRated 4+ better at home, down 4+"
+                    elif rule == "home8":
+                        body += "\nRated 2+ better at home, down 8+"
                     print(f"[{datetime.now():%H:%M:%S}] ALERT  {title} | {body.replace(chr(10), ' | ')}")
                     if notify(args.topic, title, body):
                         s["active"], s["last"] = True, time.time()
