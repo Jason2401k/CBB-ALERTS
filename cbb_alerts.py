@@ -365,8 +365,13 @@ def run(args):
                     when = period_label(status)
                     if when != "Halftime":
                         when = f"{status.get('displayClock', '')} {when}"
-                    hi_tag = f" ({g['hi_pct']})" if g.get("hi_pct") else ""
-                    lo_tag = f" ({g['lo_pct']})" if g.get("lo_pct") else ""
+                    def tag(comp_team, pct):
+                        where = ("neutral" if comp.get("neutralSite")
+                                 else comp_team.get("homeAway", ""))
+                        parts = [p for p in (pct, where) if p]
+                        return f" ({', '.join(parts)})" if parts else ""
+                    hi_tag = tag(c[g["hi_i"]], g.get("hi_pct"))
+                    lo_tag = tag(c[g["lo_i"]], g.get("lo_pct"))
                     title = f"{hi_name} {describe(margin)}"
                     body = (f"{hi_name}{hi_tag} {hs}, {lo_name}{lo_tag} {ls} - {when}\n"
                             f"Rating diff: +{g['edge']:.1f}")
@@ -409,7 +414,7 @@ def main():
     args.topic = os.environ.get("NTFY_TOPIC") or args.topic
     if args.test:
         ok = notify(args.topic, "Kansas down 6",
-                    "Kansas (+45%) 31, Northern Iowa (-12%) 37 - 8:42 2nd half\nRating diff: +7.0\n(test alert)")
+                    "Kansas (+45%, home) 31, Northern Iowa (-12%, away) 37 - 8:42 2nd half\nRating diff: +7.0\n(test alert)")
         print("Test alert sent." if ok else "Test alert failed.")
         return
     try:
