@@ -6,14 +6,13 @@ Reads your rating list, watches ESPN's live men's college basketball
 scoreboard, and sends a notification to your phone (ntfy app) when the
 higher-rated team is in trouble:
 
-  any rating diff         ->  higher-rated team also has the better
-                               percentage, is at home or neutral, and is
-                               tied or losing
-  rating diff 6.0 - 8.0   ->  higher-rated team is winning by 3 or less
-                               (tied or losing counts too)
-  rating diff 8.1 +       ->  higher-rated team is tied or losing
-  rating diff 4.0 +       ->  higher-rated team is at home and down 4 or more
-  rating diff 2.0 +       ->  higher-rated team is at home and down 8 or more
+  rated 7.0+ better, at home        ->  losing
+  rated 10.0+ better, neutral court ->  losing
+  rated 12.0+ better, on the road   ->  losing
+  rated 5.0 - 6.9 better, anywhere  ->  down 8 or more
+  Power 4 team (ACC, Big Ten, Big 12, SEC) rated 3.0 - 6.9 better,
+  at home                           ->  losing
+  ("losing" means behind; a tie doesn't count)
 
 Alerts only start at 14:00 left in the 1st half, and keep going through
 the 2nd half and overtime. Each alert shows the score, time, and rating diff.
@@ -53,34 +52,35 @@ CHECK_EVERY = 5                      # seconds between score checks
 START_CLOCK_1ST_HALF = 14 * 60       # start alerting at 14:00 left in 1st half
 COOLDOWN = 300                       # min seconds between alerts for one game
 
-def form_edge(g):
-    """True when the higher-rated team has the better percentage and is home or neutral."""
-    hp, lp = pct_value(g.get("hi_pct")), pct_value(g.get("lo_pct"))
-    return (g["edge"] > 0 and hp is not None and lp is not None and hp > lp
-            and g.get("hi_site") in ("H", "N"))
+P4_CONFERENCES = {"2": "ACC", "7": "Big Ten", "8": "Big 12", "23": "SEC"}
 
 
 def alert_reason(g, margin):
     """margin = higher-rated score minus lower-rated score.
-    Returns the rule that fired, or None."""
-    edge = g["edge"]
-    if form_edge(g) and margin <= 0:
-        return "form"
-    if 6.0 <= edge <= 8.0 and margin <= 3:
-        return "6-8"
-    if edge > 8.0 and margin <= 0:
-        return "8.1+"
-    if edge >= 4.0 and g.get("hi_site") == "H" and margin <= -4:
-        return "home4"
-    if edge >= 2.0 and g.get("hi_site") == "H" and margin <= -8:
-        return "home8"
+    Returns a short description of the rule that fired, or None."""
+    edge, site = g["edge"], g.get("hi_site")
+    if margin < 0:
+        if edge >= 7.0 and site == "H":
+            return "Rated 7+ better at home, losing"
+        if edge >= 10.0 and site == "N":
+            return "Rated 10+ better on a neutral court, losing"
+        if edge >= 12.0 and site == "A":
+            return "Rated 12+ better on the road, losing"
+        if 3.0 <= edge < 7.0 and site == "H" and g.get("hi_conf") in P4_CONFERENCES:
+            return f"{P4_CONFERENCES[g['hi_conf']]} team rated 3-6.9 better at home, losing"
+    if 5.0 <= edge < 7.0 and margin <= -8:
+        return "Rated 5-6.9 better, down 8+"
     return None
 
 
+def can_fire(g):
+    """After ESPN data is attached: could any rule ever fire for this game?"""
+    return alert_reason(g, -99) is not None
+
+
 def watchable(g):
-    """Games that any rule can fire on."""
-    return (g["edge"] >= 6.0 or form_edge(g)
-            or (g["edge"] >= 2.0 and g.get("hi_site") == "H"))
+    """Games that any rule could fire on (checked again once ESPN data is attached)."""
+    return g["edge"] >= 3.0
 
 
 def pct_value(p):
@@ -237,7 +237,14 @@ def match_games(games, events):
                 if s > best_score:
                     best, best_score = (ev["id"], a, b), s
         if best and best_score >= 0.8:
-            matched.append({**g, "event": best[0], "hi_i": best[1], "lo_i": best[2]})
+            ev = next(e for e in events if e["id"] == best[0])
+            comp = ev["competitions"][0]
+            hi_team = comp["competitors"][best[1]]
+            site = ("N" if comp.get("neutralSite")
+                    else {"home": "H", "away": "A"}.get(hi_team.get("homeAway"), g.get("hi_site", "")))
+            matched.append({**g, "event": best[0], "hi_i": best[1], "lo_i": best[2],
+                            "hi_site": site,
+                            "hi_conf": str(hi_team.get("team", {}).get("conferenceId", ""))})
         else:
             unmatched.append(g)
     return matched, unmatched
@@ -293,10 +300,11 @@ def run(args):
         if re.fullmatch(r"\d{8}", listed) and listed >= today:
             date = listed
     games = [g for g in load_ratings(args.ratings) if watchable(g)]
-    print(f"{len(games)} games in your list can trigger an alert.")
+    print(f"{len(games)} games rated 3.0+ better in your list.")
 
     events = fetch_scoreboard(date)
     matched, unmatched = match_games(games, events)
+    matched = [g for g in matched if can_fire(g)]
     print(f"Watching {len(matched)} games on ESPN's {date} scoreboard:")
     for g in sorted(matched, key=lambda x: -x["edge"]):
         print(f"  +{g['edge']:>4}  {g['hi']} vs {g['lo']}")
@@ -327,6 +335,7 @@ def run(args):
             mtime = os.path.getmtime(args.ratings)
             games = [g for g in load_ratings(args.ratings) if watchable(g)]
             matched, unmatched = match_games(games, events)
+            matched = [g for g in matched if can_fire(g)]
             print(f"[{datetime.now():%H:%M:%S}] ratings file changed, now watching {len(matched)} games")
 
         try:
@@ -378,13 +387,7 @@ def run(args):
                     title = f"{hi_name} {describe(margin)}"
                     body = (f"{hi_name}{hi_tag} {hs}, {lo_name}{lo_tag} {ls} - {when}\n"
                             f"Rating diff: +{g['edge']:.1f}")
-                    if rule == "form":
-                        where = "home" if g.get("hi_site") == "H" else "neutral"
-                        body += f"\nHigher rated + better % at {where}"
-                    elif rule == "home4":
-                        body += "\nRated 4+ better at home, down 4+"
-                    elif rule == "home8":
-                        body += "\nRated 2+ better at home, down 8+"
+                    body += f"\n{rule}"
                     print(f"[{datetime.now():%H:%M:%S}] ALERT  {title} | {body.replace(chr(10), ' | ')}")
                     if notify(args.topic, title, body):
                         s["active"], s["last"] = True, time.time()
