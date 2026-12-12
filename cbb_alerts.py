@@ -243,6 +243,8 @@ def match_games(games, events):
             site = ("N" if comp.get("neutralSite")
                     else {"home": "H", "away": "A"}.get(hi_team.get("homeAway"), g.get("hi_site", "")))
             matched.append({**g, "event": best[0], "hi_i": best[1], "lo_i": best[2],
+                            "hi_id": str(hi_team.get("team", {}).get("id", "")),
+                            "lo_id": str(comp["competitors"][best[2]].get("team", {}).get("id", "")),
                             "hi_site": site,
                             "hi_conf": str(hi_team.get("team", {}).get("conferenceId", ""))})
         else:
@@ -366,6 +368,12 @@ def run(args):
                 continue
 
             c = comp["competitors"]
+            # ESPN can reorder the two teams during the day, so find them by team id every time
+            ids = {str(x.get("team", {}).get("id", "")): i for i, x in enumerate(c)}
+            if g.get("hi_id") in ids and g.get("lo_id") in ids:
+                g["hi_i"], g["lo_i"] = ids[g["hi_id"]], ids[g["lo_id"]]
+                g["hi_site"] = ("N" if comp.get("neutralSite")
+                                else {"home": "H", "away": "A"}.get(c[g["hi_i"]].get("homeAway"), g.get("hi_site", "")))
             hs, ls = int(c[g["hi_i"]].get("score") or 0), int(c[g["lo_i"]].get("score") or 0)
             margin = hs - ls
             s = state.setdefault(g["event"], {"active": False, "last": 0.0})
