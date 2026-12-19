@@ -1,33 +1,84 @@
 Favorite,Spread,Site,Opponent,Avg Rating Diff,Tip (CT)
-Charlotte +17%,live,A,UIC -4%,+4.2,11:00 AM
-Loyola Chicago -76%,-2.5,N,Florida Atlantic +52%,+1.0,1:00 PM
-Nevada +58%,-4.5,N,Colorado State -32%,+5.5,3:30 PM
-Vanderbilt +65%,-38.5,H,Southern Indiana -42%,+44.9,4:00 PM
-Indiana +86%,-8.5,H,Missouri -66%,+8.1,4:30 PM
-Florida -27%,-11.5,N,Grand Canyon -69%,+12.6,5:00 PM
-Stony Brook +74%,-15.5,H,New Haven -75%,+15.6,5:30 PM
-Binghamton +1%,+3.5,A,Niagara +11%,+2.5,5:30 PM
-Pittsburgh -36%,-20.5,H,Georgia State +3%,+20.7,6:00 PM
-Valparaiso +59%,-12.5*,H,SIU Edwardsville -35%,+10.6,6:00 PM
-Davidson -19%,-4.5,N,Drake +64%,+9.5,6:00 PM
-Charleston -25%,-12.5,H,Northern Colorado +66%,+8.7,6:00 PM
-Fairleigh Dickinson +95%,-1.5,A,Loyola Maryland +26%,+8.5,6:00 PM
-South Dakota State +81%,-2.5,A,Eastern Kentucky +29%,+6.6,6:00 PM
-Richmond -1%,-6.5,H,William & Mary +54%,+5.9,6:00 PM
-Campbell +92%,-1.5,A,East Carolina -61%,+3.7,6:00 PM
-Saint Peter's -2%,-5.5,H,Le Moyne -91%,+0.7,6:00 PM
-Wichita State +27%,-25.5,H,South Carolina State -37%,+31.2,6:30 PM
-Tulane +69%,-12.5,H,Miss. Valley State +43%,+15.2,6:30 PM
-Kansas State -14%,-13.5,H,Little Rock +65%,+13.9,7:00 PM
-Belmont -49%,-2.5,A,Bradley -93%,+12.0,7:00 PM
-LSU +84%,-7.5,H,High Point +10%,+7.8,7:00 PM
-Southern Illinois +85%,-7.5,H,Northern Iowa -9%,+3.6,7:00 PM
-UC Riverside +12%,-4.5,H,Utah Tech +6%,+0.3,7:00 PM
-Air Force -47%,-10.5,H,Alabama State -98%,+0.8,7:30 PM
-UC Santa Barbara -86%,-19.5,H,Weber State -43%,+24.6,8:00 PM
-Pepperdine -37%,-3.5,A,Montana -20%,+6.9,8:00 PM
-Iowa State +76%,-29.5,N,Missouri State -89%,+38.6,8:30 PM
-Saint Mary's -70%,-21.5,H,Iona +58%,+23.8,9:00 PM
-Stanford +71%,-11.5*,H,San José State +40%,+10.0,9:00 PM
-New Mexico +18%,-4.5,A,UC Irvine +57%,+4.9,9:00 PM
-Pacific -85%,-14.5,H,Southern +72%,+14.2,10:00 PM
+St. Bonaventure -46%,-15.5,H,Mercyhurst -65%,+20.4,11:00 AM
+Kansas -36%,-5.5,N,Ohio State +82%,+10.5,11:00 AM
+Seton Hall -77%,+2.5,A,Georgetown -58%,+4.0,11:00 AM
+South Dakota -54%,-8.5,H,Chicago State -46%,+2.7,11:00 AM
+Providence +79%,-2.5,N,Syracuse +96%,+1.4,11:00 AM
+Murray State +98%,-15.5,A,Indiana State +21%,+24.6,12:00 PM
+Tennessee Tech +100%,-12.5,A,The Citadel +7%,+17.2,12:00 PM
+Miami (OH) -60%,-12.5,H,Ball State -51%,+15.6,12:00 PM
+Massachusetts -68%,-13.5*,H,Stonehill +23%,+12.2,12:00 PM
+Penn -21%,-8.5*,H,Monmouth -96%,+10.7,12:00 PM
+Rhode Island -63%,-3.5,A,Northeastern +27%,+8.0,12:00 PM
+Maryland -74%,-5.5,N,South Carolina -73%,+2.1,12:00 PM
+Louisville -99%,-25.5,H,Eastern Michigan -69%,+25.2,12:30 PM
+Saint Joseph's +38%,-23.5,H,Coppin State +16%,+23.5,1:00 PM
+Hampton -71%,-12.5,H,Maryland Eastern Shore -99%,+15.6,1:00 PM
+UNC Wilmington -48%,-10.5*,H,Radford +18%,+11.6,1:00 PM
+Presbyterian +23%,-4.5,A,Navy -26%,+10.3,1:00 PM
+Akron +48%,-9.5,H,Bowling Green +59%,+8.7,1:00 PM
+South Florida +19%,-9.5,H,Kennesaw State -59%,+8.5,1:00 PM
+Wright State -35%,-1.5,A,Temple +30%,+7.3,1:00 PM
+Abilene Christian +79%,-2.5,A,Stetson +36%,+3.9,1:00 PM
+Tarleton State -98%,-1.5,A,Florida Gulf Coast -23%,+2.1,1:00 PM
+Ohio +8%,-5.5,H,Buffalo +83%,+1.8,1:00 PM
+West Georgia +87%,-2.5*,H,West Florida +8%,+1.8,1:00 PM
+Chattanooga -15%,-3.5,H,Mercer -35%,+1.7,1:00 PM
+Texas State -73%,-20.5,H,Texas Southern +25%,+26.6,1:30 PM
+Penn State +41%,-16.5,H,Lafayette +58%,+16.1,1:30 PM
+Kentucky +43%,-1.5,N,North Carolina +48%,+0.5,1:30 PM
+Northern Illinois -7%,-13.5,H,Eastern Illinois -6%,+17.4,2:00 PM
+Longwood +46%,-13.5*,H,Morgan State -57%,+14.8,2:00 PM
+Arkansas State +76%,-13.5,H,Georgia Southern -68%,+12.0,2:00 PM
+James Madison -43%,-3.5,A,Southern Miss +73%,+11.7,2:00 PM
+Butler -27%,-8.5,N,Georgia Tech +59%,+10.0,2:00 PM
+Rice +92%,-1.5,A,Denver +93%,+5.9,2:00 PM
+Kansas City +53%,-5.5,H,Lindenwood +42%,+2.6,2:00 PM
+Austin Peay -65%,-6.5*,H,Bellarmine -9%,+2.5,2:00 PM
+VCU +3%,-1.5,N,Mississippi State -29%,+0.9,2:00 PM
+Tennessee State -47%,-12.5,H,Alabama A&M +19%,+10.2,2:30 PM
+SMU +80%,-7.5,N,UNLV -64%,+8.6,2:30 PM
+George Mason -78%,-6.5,N,Towson +63%,+6.5,2:30 PM
+West Virginia +85%,-6.5,N,Wake Forest +89%,+10.3,2:45 PM
+Drexel -40%,-8.5*,H,UAlbany -48%,+12.6,3:00 PM
+Auburn +86%,-6.5,N,Wisconsin -56%,+11.8,3:00 PM
+Marshall +81%,-3.5,A,Louisiana +4%,+10.4,3:00 PM
+Queens -8%,-5.5*,A,North Alabama +20%,+10.3,3:00 PM
+East Tennessee State +69%,-9.5*,H,UNC Greensboro +51%,+8.2,3:00 PM
+Furman -5%,-6.5,H,Western Carolina -30%,+6.0,3:00 PM
+App State +77%,+3.5*,A,Louisiana Tech +55%,+4.3,3:00 PM
+UCLA +81%,-34.5,H,Quinnipiac +9%,+35.9,3:30 PM
+USC -67%,-27.5*,H,Jacksonville +65%,+29.2,3:30 PM
+McNeese +55%,-8.5,A,Northwestern State +70%,+14.5,3:30 PM
+Old Dominion -2%,-1.5,A,South Alabama -81%,+7.3,3:30 PM
+Houston Christian +56%,-7.5*,H,New Orleans -8%,+7.1,3:30 PM
+Fresno State -60%,-5.5,H,Sacramento State -87%,+6.0,3:30 PM
+Virginia Tech +14%,-1.5,N,UCF +26%,+5.7,3:30 PM
+UNC Asheville +3%,-5.5*,H,Morehead State -24%,+3.2,3:30 PM
+Lamar +20%,+1.5,A,Texas A&M-CC +57%,+2.1,3:30 PM
+Troy -66%,-1.5,H,Coastal Carolina -10%,+0.8,3:30 PM
+TCU +66%,-35.5,H,Holy Cross -4%,+40.7,4:00 PM
+Lipscomb -53%,-7.5,H,SE Missouri State -64%,+5.1,4:00 PM
+Samford -26%,-4.5,H,Wofford +12%,+4.3,4:00 PM
+Incarnate Word -13%,-4.5,H,Nicholls -89%,+2.4,4:00 PM
+Gonzaga -88%,+1.5,N,Michigan State +5%,+0.1,4:00 PM
+Stephen F. Austin -66%,-3.5*,A,UTRGV +50%,+7.6,4:30 PM
+Purdue -5%,-7.5,N,Colorado +72%,+7.4,4:30 PM
+George Washington +88%,-7.5,N,San Francisco +91%,+11.0,5:00 PM
+UT Arlington -4%,-8.5*,H,North Florida +52%,+5.1,5:00 PM
+Dayton +11%,-1.5,A,Liberty +52%,+3.4,5:00 PM
+SE Louisiana -20%,+1.5*,A,East Texas A&M +15%,+0.1,5:00 PM
+Arizona +53%,-7.5,N,Arkansas +74%,+9.9,5:30 PM
+Marquette +90%,-6.5,H,Xavier +24%,+7.4,5:30 PM
+Ole Miss +76%,-6.5*,N,NC State +68%,+5.8,6:00 PM
+Sam Houston -23%,+4.5*,A,Utah -11%,+3.7,6:00 PM
+Seattle U +65%,-5.5*,N,Washington State -28%,+6.4,6:30 PM
+Wyoming -34%,-10.5,A,Portland -86%,+15.7,7:00 PM
+Central Arkansas +30%,-1.5,A,Oral Roberts +16%,+6.4,7:00 PM
+Creighton -58%,-5.5,H,Villanova -90%,+4.2,7:00 PM
+Utah State +95%,-12.5,N,Tulsa -21%,+18.2,7:30 PM
+St. John's -38%,-11.5*,H,DePaul -44%,+10.4,7:30 PM
+Cincinnati +38%,-7.5,N,Clemson -82%,+12.6,8:00 PM
+Loyola Marymount -97%,-7.5*,H,CS Bakersfield +13%,+5.1,8:00 PM
+Baylor -62%,-7.5,A,Washington -31%,+11.0,9:00 PM
+BYU +94%,-4.5,N,San Diego State +66%,+5.2,9:00 PM
